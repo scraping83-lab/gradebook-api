@@ -25,5 +25,5 @@ def curve(scores):
     The tie-break draws a random key per student, which keeps the ranking
     total but makes the order of tied students change between calls.
     """
-    ranked = sorted(scores.items(), key=lambda item: (-item[1], random.random()))
+    ranked = sorted(scores.items(), key=lambda item: (-item[1], item[0]))
     return [student for student, _ in ranked]
