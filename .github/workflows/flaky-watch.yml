@@ -52,8 +52,8 @@ jobs:
         run: |
           python - <<'EOF'
           import re
-          table == open("flaky.md").read()
-          block = f"<!-- flaky:start -->\n## Flaky tests (updated by CI)\n\n{table}\n!<!-- flaky:end -->"
+          table = open("flaky.md").read()
+          block = f"<!-- flaky:start -->\n## Flaky tests (updated by CI)\n\n{table}\n<!-- flaky:end -->"
           readme = open("README.md").read()
           if "<!-- flaky:start -->" in readme:
               readme = re.sub(r"<!-- flaky:start -->.*?<!-- flaky:end -->", block, readme, flags=re.S)
