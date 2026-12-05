@@ -13,7 +13,7 @@ for path in runs:
         failures[name] +=1
       else:
         passes[name] +=1
-
+rows = []
 for name in sorted(set(failures) | set(passes)):
   total = failures[name] + passes[name]
   rows.append((name, failures[name], total, round(100 * failures[name] / total)))
