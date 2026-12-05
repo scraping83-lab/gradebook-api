@@ -33,11 +33,11 @@ jobs:
       - name: Open, update or close the flaky issue
         uses: actions/github-script@v8
         with:
-          scripts: |
+          script: |
             const { flaky } = require('./flaky.json');
             const summary = require('fs').readFileSync('flaky.md', 'utf8');
-            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, states: "open", per_page: 100 });
-            const issue = open.fins((i) => i.title === "Flaky tests");
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: "open", per_page: 100 });
+            const issue = open.find((i) => i.title === "Flaky tests");
             const table = summary;
             if (flaky.length) {
               const body = `Tests that fail some runs but not others:\n\n${table}`;
@@ -46,3 +46,4 @@ jobs:
             } else if (issue) {
               await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body: "No flaky tests in the last eight runs. Closing." });
               await github.rest.issues.update({ ...context.repo, issue_number: issue.number, state: "closed" });
+            }
