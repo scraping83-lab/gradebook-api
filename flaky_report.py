@@ -24,6 +24,6 @@ open("flaky.md", "w").write("\n".join(table) + "\n")
 print("\n".join(table))
 flaky = [name for name, failed, total, _ in rows if failed and failed < total]
 json.dump({"runs": len(runs), "flaky": flaky}, open("flaky.json", "w"))
-print("f"\nflaky: {flaky or 'none'}")
+print("f\nflaky: {flaky or 'none'}")
   
                
