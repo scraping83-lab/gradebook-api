@@ -8,7 +8,7 @@ on:
     - cron: "0 6 * * *"
   workflow_dispatch:
 permissions: 
-  contents: read
+  contents: write
   issues: write
 jobs:
   watch:
@@ -47,3 +47,21 @@ jobs:
               await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body: "No flaky tests in the last eight runs. Closing." });
               await github.rest.issues.update({ ...context.repo, issue_number: issue.number, state: "closed" });
             }
+      - name: Publish the status in the README
+        if: github.event_name != 'pull_request'
+        run: |
+          python - <<'EOF'
+          import re
+          table == open("flaky.md").read()
+          block = f"<!-- flaky:start -->\n## Flaky tests (updated by CI)\n\n{table}\n!<!-- flaky:end -->"
+          readme = open("README.md").read()
+          if "<!-- flaky:start -->" in readme:
+              readme = re.sub(r"<!-- flaky:start -->.*?<!-- flaky:end -->", block, readme, flags=re.S)
+          else:
+              readme = readme.rstrip() + "\n\n" + block
+          open("README.md", "w").write(readme)
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update the flaky status in the Readme [skip ci]"
+          git push
